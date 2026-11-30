@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مخطط المزرعة</title>
+<meta name="description" content="حاسبة بسيطة تقترح أفضل توزيع للمحاصيل يحقق أعلى ربح، حسب الأرض والماء والعمالة والميزانية.">
+<meta property="og:title" content="مخطط المزرعة">
+<meta property="og:description" content="اكتب أرقام مزرعتك، ونقترح عليك أفضل توزيع للمحاصيل يحقق أعلى ربح.">
+<meta name="theme-color" content="#1d5a32">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22c%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cg%20clip-path%3D%22url%28%23c%29%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20fill%3D%22%232b7445%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2214%22%20r%3D%226.5%22%20fill%3D%22%23e8c468%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a6dba0%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M2%2036C11%2028%2021%2025%2033%2025%22%20opacity%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M2%2045C13%2034%2026%2030%2046%2030%22%2F%3E%3Cpath%20d%3D%22M14%2050C22%2042%2033%2039%2048%2039%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, trustworthy farm tool in plain Arabic; one clear question per field.
+   IDEA: a season's field plan, the sketch a farmer draws of his land split into crop strips.
+   PICTURE: the farm from above, strips sized by area, growing in when the plan is ready.
+   COLOUR and TYPE: deep field green, wheat and soil, sun orange for what limits profit; Almarai throughout.
+   LAYOUT: green band with title and 3-step stepper; one calm column per step; sticky back/next bar. */
+:root{color-scheme:light;--bg:#f3f5ef;--card:#fff;--ink:#13231a;--mute:#5a6a5f;--line:#dce3d6;--soft:#eef3e9;--gi:#1d5a32;--sun-ink:#a95405;--neg:#b3352a;--tagbg:#fdf0e0;--fieldb:#8b6b45;--ring:rgba(29,90,50,.2);--gutbar:#b9c2b5;--top:#1d5a32;
+--g:#1d5a32;--wheat:#e8c468;--sun:#e9801a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b130e;--card:#132019;--ink:#e6efe7;--mute:#9fb3a5;--line:#26372b;--soft:#18271d;--gi:#86d39f;--sun-ink:#f6a54d;--neg:#ff8a7d;--tagbg:#3a2a12;--fieldb:#4a3a26;--ring:rgba(134,211,159,.28);--gutbar:#4a5a4f;--top:#143d22}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b130e;--card:#132019;--ink:#e6efe7;--mute:#9fb3a5;--line:#26372b;--soft:#18271d;--gi:#86d39f;--sun-ink:#f6a54d;--neg:#ff8a7d;--tagbg:#3a2a12;--fieldb:#4a3a26;--ring:rgba(134,211,159,.28);--gutbar:#4a5a4f;--top:#143d22}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Almarai,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding-inline:max(4vw,16px)}
+.top{background:var(--top);color:#f1f6ef;padding-top:clamp(18px,3vw,30px)}
+.brand{display:flex;gap:14px;align-items:center}
+.brand svg{flex:none}
+h1{font-size:clamp(24px,4vw,30px);font-weight:800;margin:0;line-height:1.25}
+.top p{margin:2px 0 0;color:#cfe2d1;font-size:15px;max-width:60ch}
+.steps{display:flex;gap:4px;margin-top:18px}
+.st{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#bcd4bf;font:inherit;font-size:15px;font-weight:700;padding:12px 4px;cursor:pointer;min-height:52px}
+.st b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;font-size:14px;flex:none}
+.st.on{color:#fff;border-bottom-color:var(--wheat)}
+.st.on b{background:var(--wheat);border-color:var(--wheat);color:#1d2a12}
+.st.done b{background:rgba(255,255,255,.18);border-color:transparent;color:#fff}
+main{padding-top:28px}
+h2{font-size:24px;font-weight:800;margin:0 0 4px;line-height:1.3}
+h3{font-size:18px;font-weight:800;margin:30px 0 10px}
+.lead{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.res{display:grid;gap:14px}
+.f{display:flex;gap:14px;align-items:flex-start}
+.ic{flex:none;width:46px;height:46px;border-radius:13px;background:var(--soft);color:var(--gi);display:grid;place-items:center}
+.fb{flex:1}
+.ql{display:block;font-weight:800;font-size:17px;margin-bottom:8px}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.in:focus-within{border-color:var(--g);box-shadow:0 0 0 3px var(--ring)}
+.in input{flex:1;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;min-height:48px;padding:8px 12px;outline:none}
+.in em{font-style:normal;color:var(--mute);font-size:14px;padding-inline:8px 12px;white-space:nowrap}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.err{color:var(--neg);font-size:14px;font-weight:700;margin:6px 0 0}
+.fl{display:block}.fll{display:block;font-size:14px;color:var(--mute);margin-bottom:4px;font-weight:700}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--gi);font-weight:700;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none;font-size:15px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;flex:none}
+details[open]>summary::before{transform:rotate(-45deg)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calcOut{font-weight:800;color:var(--gi);margin:10px 0 0;min-height:1.7em}
+button{font:inherit;font-size:16px;font-weight:700;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,summary:focus-visible,.st:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.pri{background:var(--g);border-color:var(--g);color:#fff;display:inline-flex;align-items:center;gap:8px}
+.pri:hover{filter:brightness(1.12)}
+.sec{display:inline-flex;align-items:center;gap:8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;font-size:15px}
+.chip.alt{border-style:dashed;color:var(--gi)}
+#cropList{display:grid;gap:14px}
+.crop{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px 8px}
+.ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sw{display:inline-block;width:16px;height:16px;border-radius:5px;flex:none}
+.nm{flex:1 1 120px;font:inherit;font-size:19px;font-weight:800;border:0;border-bottom:2px dashed transparent;background:none;color:var(--ink);min-height:44px;padding:4px 0;outline:none}
+.nm:hover,.nm:focus{border-bottom-color:var(--line)}
+.tag{font-size:13px;font-weight:700;color:var(--sun-ink);background:var(--tagbg);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.x{min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mute);display:grid;place-items:center;margin-inline-start:auto}
+.x:hover{color:var(--neg)}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:8px}
+@media(min-width:760px){.crop>.fg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cl{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
+.cl b{color:var(--gi)}.cl .neg{color:var(--neg)}.miss{color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:28px 16px;border:2px dashed var(--line);border-radius:16px}
+.nav{position:sticky;bottom:0;z-index:2;display:flex;gap:10px;padding:14px 0;margin-top:26px;background:linear-gradient(to top,var(--bg) 78%,transparent)}
+.nav .pri{margin-inline-start:auto}
+.banner{background:var(--tagbg);color:var(--sun-ink);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+.hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 24px;margin-bottom:16px}
+.lbl{color:var(--mute);font-size:15px}
+.big{font-size:clamp(40px,9vw,58px);font-weight:800;line-height:1.1;color:var(--gi);white-space:nowrap}
+.big small{font-size:20px;color:var(--mute);font-weight:700}
+.gain{background:var(--tagbg);color:var(--sun-ink);font-weight:800;border-radius:999px;padding:6px 14px;font-size:15px}
+.field{display:flex;height:clamp(150px,26vw,210px);border-radius:18px;overflow:hidden;background:#6e5536;border:6px solid var(--fieldb);box-shadow:0 16px 30px -20px rgba(20,35,26,.7)}
+.strip{flex:0 0 0%;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:10px 6px;overflow:hidden;transition:flex-basis .9s cubic-bezier(.2,.7,.2,1);background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.16)),repeating-linear-gradient(90deg,rgba(0,0,0,.13) 0 3px,transparent 3px 13px);border-inline-start:2px solid rgba(255,255,255,.4)}
+.strip:first-child{border-inline-start:0}
+.strip span{background:rgba(255,255,255,.93);color:#13231a;border-radius:8px;padding:4px 8px;font-size:14px;font-weight:800;text-align:center;line-height:1.35;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip small{display:block;font-weight:400;font-size:13px}
+.strip.empty{background-color:#7d6342;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 8px,transparent 8px 16px)}
+.strip.empty span{background:rgba(0,0,0,.45);color:#fff}
+.plist{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2px 16px}
+.pr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pr:last-child{border-bottom:0}
+.pr .sw{width:12px;height:42px;border-radius:5px}
+.pn{flex:1}.pn b{display:block;font-size:18px}.pn span{font-size:14px;color:var(--mute)}
+.pa{text-align:end;font-size:15px;color:var(--mute);white-space:nowrap}
+.pa b{font-size:26px;color:var(--ink);font-weight:800}
+.pa span{display:block;font-size:13px}
+.tot .pa b{font-size:20px}
+.mt{padding:8px 0}
+.mh{display:flex;justify-content:space-between;gap:4px 12px;font-size:15px;flex-wrap:wrap}
+.mh>:first-child{font-weight:800}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--g)}
+.mt.full .bar i{background:var(--sun)}
+.mt.full .mh>:last-child{color:var(--sun-ink);font-weight:700}
+.ins{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.ins p{margin:10px 0;padding-inline-start:20px;position:relative}
+.ins p::before{content:"";position:absolute;inset-inline-start:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.ins b{color:var(--sun-ink)}
+.cr{margin-top:14px}
+.bar.gb i{background:var(--gutbar)}
+.diff{margin:16px 0 0;font-size:17px}.diff b{color:var(--gi)}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px}
+#copied{color:var(--gi);font-weight:700;font-size:15px}
+textarea{width:100%;font:inherit;font-size:15px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px}
+.how p{color:var(--mute);margin:0 0 8px}
+.errb{text-align:center;border-color:var(--sun)}.errb p{font-size:17px;margin:4px 0 14px}
+.foot{font-size:13px;color:var(--mute);text-align:center;margin:0;padding:6px 0 28px}
+.gh{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 0}
+.tip{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 18px}
+.tip p{margin:0}.tip p+p{margin-top:6px}.tip b{color:var(--gi)}
+@media(max-width:560px){.mini{grid-template-columns:minmax(0,1fr)}.st{font-size:14px;gap:6px}.ic{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.strip,summary::before{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" width="50" height="50" aria-hidden="true"><defs><clipPath id="lg"><rect width="48" height="48" rx="13"/></clipPath></defs><g clip-path="url(#lg)"><rect width="48" height="48" fill="#2b7445"/><circle cx="34" cy="14" r="6.5" fill="#e8c468"/><g fill="none" stroke="#a6dba0" stroke-width="3.2" stroke-linecap="round"><path d="M2 36C11 28 21 25 33 25" opacity=".7"/><path d="M2 45C13 34 26 30 46 30"/><path d="M14 50C22 42 33 39 48 39"/></g></g></svg>
+      <div><h1>مخطط المزرعة</h1><p>أدخل إمكانيات مزرعتك وبيانات المحاصيل، ونقترح عليك التوزيع الذي يحقق أعلى ربح.</p></div>
+    </div>
+    <nav class="steps" aria-label="خطوات الاستخدام">
+      <button class="st" data-go="0"><b>1</b><span>المزرعة</span></button>
+      <button class="st" data-go="1"><b>2</b><span>المحاصيل</span></button>
+      <button class="st" data-go="2"><b>3</b><span>الخطة</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="s0">
+    <h2>إمكانيات المزرعة</h2>
+    <p class="lead">ما المتوفر لديك هذا الموسم؟</p>
+    <div class="res">
+      <div class="card f">
+        <span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M12 4v16M16.5 4v16"/></svg></span>
+        <div class="fb">
+          <label class="ql" for="land">مساحة الأرض الصالحة للزراعة</label>
+          <span class="in"><input id="land" data-r="land" inputmode="decimal" autocomplete="off" placeholder="مثال: 50"><em>دونم</em></span>
+          <p class="hint" id="landHint"></p>
+          <p class="err" id="landErr" hidden>اكتب مساحة الأرض للمتابعة.</p>
+        </div>
+      </div>
+      <div class="card f">
+        <span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6.5 6.8 6.5 11.3a6.5 6.5 0 0 1-13 0C5.5 9.8 12 3 12 3z"/></svg></span>
+        <div class="fb">
+          <label class="ql" for="water">كمية الماء المتوفرة للموسم</label>
+          <span class="in"><input id="water" data-r="water" inputmode="decimal" autocomplete="off" placeholder="مثال: 25000"><em>م³</em></span>
+          <p class="hint">اتركها فارغة إذا لم يكن الماء محدوداً عندك.</p>
+          <details class="calc"><summary>لا تعرف الكمية؟ احسبها من البئر</summary>
+            <div class="mini">
+              <label class="fl"><span class="fll">إنتاج البئر</span><span class="in"><input id="wq" inputmode="decimal" autocomplete="off"><em>م³/ساعة</em></span></label>
+              <label class="fl"><span class="fll">التشغيل اليومي</span><span class="in"><input id="wh" inputmode="decimal" autocomplete="off"><em>ساعة</em></span></label>
+              <label class="fl"><span class="fll">مدة الموسم</span><span class="in"><input id="wd" inputmode="decimal" autocomplete="off"><em>يوم</em></span></label>
+            </div>
+            <p class="calcOut" id="wOut"></p>
+            <button class="sec" id="useW" disabled>استخدم هذا الرقم</button>
+            <p class="hint">مثال: 25 م³ بالساعة × 8 ساعات × 120 يوم = 24,000 م³</p>
+          </details>
+        </div>
+      </div>
+      <div class="card f">
+        <span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 13.8c2.7.3 4.7 2.3 4.7 5.2"/></svg></span>
+        <div class="fb">
+          <span class="ql">العمالة المتوفرة</span>
+          <div class="fg">
+            <label class="fl"><span class="fll">عدد العمال</span><span class="in"><input id="workers" data-r="workers" inputmode="decimal" autocomplete="off" placeholder="مثال: 4"><em>عامل</em></span></label>
+            <label class="fl"><span class="fll">أيام العمل في الموسم</span><span class="in"><input id="wdays" data-r="wdays" inputmode="decimal" autocomplete="off" placeholder="مثال: 120"><em>يوم</em></span></label>
+          </div>
+          <p class="hint" id="labHint"></p>
+        </div>
+      </div>
+      <div class="card f">
+        <span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></span>
+        <div class="fb">
+          <label class="ql" for="budget">الميزانية المتاحة للزراعة</label>
+          <span class="in"><input id="budget" data-r="budget" inputmode="decimal" autocomplete="off" placeholder="مثال: 100000"><em>ريال</em></span>
+          <p class="hint">ما يمكنك صرفه هذا الموسم على الزراعة: بذور وسماد وأجور وغيرها. اتركها فارغة إذا لم تكن محدودة.</p>
+        </div>
+      </div>
+    </div>
+    <div class="tools"><button id="sample">تعبئة مثال جاهز</button><button id="clear">مسح الكل والبدء بأرقامي</button></div>
+  </section>
+
+  <section id="s1" hidden>
+    <h2>المحاصيل</h2>
+    <p class="lead">اختر المحاصيل التي يمكنك زراعتها، واكتب أرقام كل محصول <b>للدونم الواحد في الموسم</b>. إذا لم تعرف الرقم بالضبط فاكتب تقديرك.</p>
+    <div class="tip"><p><b>عن العمالة:</b> إذا كان عمّالك برواتب شهرية ثابتة، فرواتبهم لا تتغير مهما زرعت، فاكتب «أجور العمالة» صفراً واكتفِ بـ«أيام العمل» التي يحتاجها الدونم. وإذا كنت تستأجر عمالاً باليومية فاكتب أجرتهم في تكاليف الدونم.</p><p><b>تكاليف أخرى:</b> مثل الكهرباء والديزل والكراتين والنقل.</p></div>
+    <div class="chips" id="chips"></div>
+    <div id="cropList"></div>
+    <p class="empty" id="noCrops" hidden>لم تُضف أي محصول بعد. اختر من القائمة أعلاه.</p>
+  </section>
+
+  <section id="s2" hidden><div id="plan"></div></section>
+
+  <div class="nav"><button class="sec" id="back" hidden></button><button class="pri" id="next"></button></div>
+  <p class="foot">الحساب يتم على جهازك، وتُحفظ أرقامك في هذا المتصفح فقط.</p>
+</main>
+
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const norm=v=>String(v??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6F0).replace(/٫/g,'.').replace(/[,٬،\s]/g,'');
+const num=v=>{const s=norm(v);if(!s)return null;const x=Number(s);return isFinite(x)?Math.max(0,x):null};
+const fmt=(x,d=0)=>(Math.abs(x)<1e-9?0:x).toLocaleString('en-US',{maximumFractionDigits:d});
+const names=a=>esc(a.map(c=>typeof c==='string'?c:c.name).join('، '));
+const I={x:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ nx:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+ bk:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'};
+const COLORS=['#d9483b','#4f9d3a','#e98a2e','#3f8fc0','#8e5cc9','#d4b02e','#2a9d8f','#b5654a','#5b6ee1','#c24f8a'];
+// name, yield kg, price ريال/kg, seeds, fertilizer, wages, other (ريال/دونم), water م³, labor days — rough starting examples only
+const CATALOG=[['طماطم',4000,2.5,1200,1300,1000,500,1000,15],['خيار',3000,2.5,900,1000,700,400,800,14],['بطيخ',4000,1,300,450,250,200,350,5],['بصل',3500,1.2,400,550,450,200,450,10],['برسيم',2500,1,200,300,100,200,1400,3],['بطاطس',3000,1.5,1200,700,300,300,600,6],['كوسة',2000,2,400,500,400,200,450,12],['باذنجان',3000,1.5,500,600,450,250,600,12],['فلفل',2000,3,800,800,600,300,650,15],['قمح',600,1.5,120,150,30,100,600,1]];
+const KEYS=['y','pr','cs','cf','cw','co','w','l'];
+/*LP*/
+const RES=[
+ {k:'land',n:'الأرض',u:'دونم',v:'تكفي',a:()=>1,d:1,full:'الأرض مزروعة بالكامل.',more:g=>`كل دونم إضافي يزيد ربحك بنحو <b>${fmt(g)} ريال</b>.`},
+ {k:'water',n:'الماء',u:'م³',v:'يكفي',a:c=>c.w,d:1000,full:'الماء هو العامل المحدد، والخطة تستخدمه بالكامل.',more:g=>`لو زاد الماء 1,000 م³ لزاد ربحك بنحو <b>${fmt(g)} ريال</b>.`},
+ {k:'labor',n:'العمالة',u:'يوم عمل',v:'تكفي',a:c=>c.l,d:30,full:'العمالة مشغولة بالكامل.',more:g=>`لو زاد عامل واحد طوال الموسم لزاد ربحك بنحو <b>${fmt(g)} ريال</b>، قارنها براتبه قبل أن تقرر.`},
+ {k:'budget',n:'الميزانية',u:'ريال',v:'تكفي',a:c=>c.c,d:10000,full:'الميزانية مستخدمة بالكامل.',more:g=>`لو زادت 10,000 ريال لزاد ربحك الصافي بنحو <b>${fmt(g)} ريال</b>.`}];
+// Simplex: maximize c·y subject to A·y ≤ b, y ≥ 0 (b ≥ 0)
+function simplex(c,A,b){
+  const m=A.length,n=c.length,W=n+m,T=A.map((r,i)=>[...r,...Array.from({length:m},(_,j)=>i===j?1:0),b[i]]);
+  const z=[...c.map(v=>-v),...Array(m+1).fill(0)],basis=Array.from({length:m},(_,i)=>n+i);
+  for(let it=0;it<2000;it++){
+    let e=-1;for(let j=0;j<W;j++)if(z[j]<-1e-9){e=j;break}
+    if(e<0)break;
+    let r=-1,best=Infinity;
+    for(let i=0;i<m;i++)if(T[i][e]>1e-9){const q=T[i][W]/T[i][e];if(q<best-1e-12||(Math.abs(q-best)<=1e-12&&basis[i]<basis[r])){best=q;r=i}}
+    if(r<0)return null;
+    const pv=T[r][e];for(let j=0;j<=W;j++)T[r][j]/=pv;
+    for(let i=0;i<m;i++)if(i!==r&&Math.abs(T[i][e])>1e-12){const f=T[i][e];for(let j=0;j<=W;j++)T[i][j]-=f*T[r][j]}
+    const f=z[e];for(let j=0;j<=W;j++)z[j]-=f*T[r][j];
+    basis[r]=e;
+  }
+  const y=Array(n).fill(0);basis.forEach((v,i)=>{if(v<n)y[v]=Math.max(0,T[i][W])});
+  return y;
+}
+function solveLP(cs,caps){
+  const A=[],b=[];
+  for(const r of RES){const cap=caps[r.k];if(cap===null)continue;const used=cs.reduce((s,c)=>s+r.a(c)*c.lo,0);if(used>cap+1e-7)return{err:r.k};A.push(cs.map(c=>r.a(c)));b.push(cap-used)}
+  cs.forEach((c,i)=>{if(c.hi!==null){A.push(cs.map((_,j)=>j===i?1:0));b.push(Math.max(0,c.hi-c.lo))}});
+  const y=simplex(cs.map(c=>c.p),A,b);
+  if(!y)return{err:'x'};
+  const x=cs.map((c,i)=>c.lo+y[i]);
+  return{x,profit:x.reduce((s,v,i)=>s+v*cs[i].p,0)};
+}
+// "Usual way": start with the crop with highest profit per دونم, plant as much as possible, then the next
+function gut(cs,caps){
+  const x=cs.map(c=>c.lo),left=r=>caps[r.k]-cs.reduce((s,c,i)=>s+r.a(c)*x[i],0);
+  [...cs.keys()].filter(i=>cs[i].p>0).sort((a,b)=>cs[b].p-cs[a].p).forEach(i=>{
+    let add=cs[i].hi!==null?cs[i].hi-x[i]:Infinity;
+    for(const r of RES){if(caps[r.k]===null)continue;const a=r.a(cs[i]);if(a>0)add=Math.min(add,Math.max(0,left(r))/a)}
+    if(add>0&&isFinite(add))x[i]+=add});
+  return{x,profit:x.reduce((s,v,i)=>s+v*cs[i].p,0)};
+}
+/*/LP*/
+const KEY='farmPlan.v3';
+let uidN=Date.now();
+const uid=()=>'c'+(uidN++).toString(36);
+function newCrop(name,list){
+  const used=new Set(list.map(c=>c.col)),col=COLORS.find(x=>!used.has(x))||COLORS[list.length%COLORS.length];
+  const t=CATALOG.find(r=>r[0]===name),c={id:uid(),col,name:name||'',min:'',max:'',sample:!!t};
+  KEYS.forEach((k,i)=>c[k]=t?String(t[i+1]):'');
+  return c;
+}
+function sample(){
+  const l=[];for(const n of ['طماطم','خيار','بطيخ','بصل','برسيم'])l.push(newCrop(n,l));
+  l[0].max='20';l[2].max='25';l[4].min='3';
+  return{res:{land:'50',water:'25000',budget:'100000',workers:'4',wdays:'120'},resSample:true,crops:l};
+}
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S){try{const o=JSON.parse(localStorage.getItem('farmPlan.v2'));
+  if(o&&o.res&&Array.isArray(o.crops)){o.res.workers=o.res.workers??'';o.res.wdays=o.res.wdays??'';
+    o.crops=o.crops.map(c=>{if(c.sample&&CATALOG.some(r=>r[0]===c.name)){const n=newCrop(c.name,[]);return{...n,id:c.id,col:c.col,min:c.min,max:c.max}}
+      return{...c,cs:'',cf:'',cw:'',co:c.c??'',l:''}});S=o}}catch(e){}}
+if(!S||!S.res||!Array.isArray(S.crops))S=sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+function landHint(){const l=num(S.res.land);$('landHint').textContent=l?`= ${fmt(l*1000)} متر مربع (الدونم = 1,000 م²)`:'الدونم = 1,000 متر مربع، أي تقريباً 32 × 32 متر.'}
+function labHint(){const w=num(S.res.workers),d=num(S.res.wdays);$('labHint').textContent=w!==null&&d!==null?`= ${fmt(w*d)} يوم عمل في الموسم (عدد العمال × الأيام)`:'اتركها فارغة إذا لم تكن العمالة محدودة عندك.'}
+function fillRes(){for(const k of ['land','water','budget','workers','wdays'])$(k).value=S.res[k]??'';landHint();labHint();$('landErr').hidden=true}
+function wcalc(){const a=num($('wq').value),h=num($('wh').value),d=num($('wd').value),v=a&&h&&d?a*h*d:null;$('wOut').textContent=v?`= ${fmt(v)} م³ في الموسم`:'';$('useW').disabled=!v;return v}
+
+const GA=[['y','الإنتاج','كيلو'],['pr','سعر البيع','ريال/كيلو'],['w','الماء','م³'],['l','أيام العمل','يوم']];
+const GB=[['cs','البذور أو الشتلات','ريال'],['cf','السماد والمبيدات','ريال'],['cw','أجور العمالة','ريال'],['co','تكاليف أخرى','ريال']];
+const costOf=c=>['cs','cf','cw','co'].reduce((t,k)=>t+(num(c[k])??0),0);
+const fld=(c,f,l,u)=>`<label class="fl"><span class="fll">${l}</span><span class="in"><input inputmode="decimal" autocomplete="off" data-f="${f}" value="${esc(c[f])}"><em>${u}</em></span></label>`;
+function line(c){
+  const y=num(c.y),pr=num(c.pr);
+  if(y===null||pr===null)return '<span class="miss">اكتب الإنتاج والسعر لحساب ربح الدونم.</span>';
+  const inc=y*pr,cost=costOf(c),p=inc-cost;
+  return `دخل الدونم ${fmt(inc)} − تكاليفه ${fmt(cost)} = `+(p>=0?`<b>ربح ${fmt(p)} ريال للدونم</b>`:`<b class="neg">خسارة ${fmt(-p)} ريال للدونم</b>`);
+}
+const card=c=>`<article class="crop" data-id="${esc(c.id)}">
+ <div class="ch"><i class="sw" style="background:${esc(c.col)}"></i><input class="nm" data-f="name" value="${esc(c.name)}" placeholder="اسم المحصول" aria-label="اسم المحصول">${c.sample?'<span class="tag">أرقام تقريبية، عدّلها بأرقامك</span>':''}<button class="x" data-del="${esc(c.id)}" aria-label="حذف المحصول">${I.x}</button></div>
+ <p class="gh">لكل دونم: الإنتاج وما يحتاجه</p>
+ <div class="fg">${GA.map(f=>fld(c,...f)).join('')}</div>
+ <p class="gh">تكاليف الدونم</p>
+ <div class="fg">${GB.map(f=>fld(c,...f)).join('')}</div>
+ <div class="cl">${line(c)}</div>
+ <details${c.min||c.max?' open':''}><summary>حدود المساحة (اختياري)</summary>
+  <div class="fg">${fld(c,'min','الحد الأدنى','دونم')}${fld(c,'max','الحد الأعلى','دونم')}</div>
+  <p class="hint">مثال: يلزمك 3 دونم برسيم على الأقل للماشية، أو السوق لا يستوعب أكثر من 20 دونم طماطم.</p>
+ </details>
+</article>`;
+function renderChips(){
+  const have=new Set(S.crops.map(c=>(c.name||'').trim()));
+  $('chips').innerHTML=CATALOG.filter(r=>!have.has(r[0])).map(r=>`<button class="chip" data-add="${esc(r[0])}">+ ${esc(r[0])}</button>`).join('')+'<button class="chip alt" data-add="">+ محصول آخر</button>';
+}
+function renderCrops(){$('cropList').innerHTML=S.crops.map(card).join('');$('noCrops').hidden=S.crops.length>0;renderChips()}
+
+function prep(){
+  const cs=[],miss=[];
+  S.crops.forEach(c=>{
+    const y=num(c.y),pr=num(c.pr),nm=(c.name||'').trim()||'محصول بدون اسم';
+    if(y===null||pr===null){miss.push(nm);return}
+    const cost=costOf(c),w=num(c.w),l=num(c.l);
+    cs.push({id:c.id,name:nm,col:c.col,p:y*pr-cost,c:cost,w:w??0,noW:w===null,l:l??0,noL:l===null,lo:num(c.min)??0,hi:num(c.max)});
+  });
+  return{cs,miss};
+}
+const errBox=(msg,s)=>`<div class="card errb"><p>${msg}</p><button class="pri" data-go="${s}">${s===0?'العودة إلى بيانات المزرعة':'العودة إلى المحاصيل'}</button></div>`;
+let lastText='';
+function renderPlan(){
+  const el=$('plan'),land=num(S.res.land);
+  if(!(land>0)){el.innerHTML=errBox('اكتب مساحة الأرض أولاً.',0);return}
+  const {cs,miss}=prep();
+  if(!cs.length){el.innerHTML=errBox(S.crops.length?'أكمل الإنتاج والسعر للمحاصيل لنتمكن من الحساب.':'أضف محصولاً واحداً على الأقل.',1);return}
+  const bad=cs.filter(c=>c.hi!==null&&c.hi<c.lo);
+  if(bad.length){el.innerHTML=errBox(`الحد الأعلى أقل من الحد الأدنى في: ${names(bad)}.`,1);return}
+  const wk=num(S.res.workers),wd=num(S.res.wdays),caps={land,water:num(S.res.water),budget:num(S.res.budget),labor:wk!==null&&wd!==null?wk*wd:null};
+  const R=solveLP(cs,caps);
+  if(R.err){const r=RES.find(q=>q.k===R.err);el.innerHTML=errBox(r?`${r.n} لا ${r.v} حتى للحد الأدنى الذي حددته للمحاصيل. خفّض الحد الأدنى أو زِد ${r.n}.`:'تعذّر الحساب، راجع الأرقام.',r&&r.k!=='land'?0:1);return}
+  const x=R.x,profit=R.profit;
+  const use=r=>cs.reduce((s,c,i)=>s+r.a(c)*x[i],0);
+  const bind=r=>caps[r.k]!==null&&use(r)>=caps[r.k]-Math.max(1e-6,caps[r.k]*1e-7);
+  const planted=cs.map((c,i)=>({...c,a:x[i]})).filter(c=>c.a>0.049).sort((a,b)=>b.a-a.a);
+  if(!planted.length){el.innerHTML=errBox('بهذه الأرقام لا يوجد محصول يحقق ربحاً. راجع الأسعار والتكاليف.',1);return}
+  const total=planted.reduce((s,c)=>s+c.a,0),free=Math.max(0,land-total),freeD=Math.max(0,land-Math.round(total*10)/10);
+  const G=gut(cs,caps),diff=profit-G.profit;
+  const notes=[];
+  for(const r of RES){if(!bind(r))continue;const R2=solveLP(cs,{...caps,[r.k]:caps[r.k]+(r.k==='labor'?(wd||r.d):r.d)}),g=R2.err?0:R2.profit-profit;notes.push(r.full+(g>1?' '+r.more(g):''))}
+  if(free>0.049){const why=RES.slice(1).filter(bind);notes.push(`تبقى <b>${fmt(freeD,1)} دونم</b> دون زراعة، `+(why.length?`لأن ${why.map(r=>r.n).join(' و')} لا ${why.length===1?why[0].v:why.length===2?'يكفيان':'تكفي'} لزراعتها.`:'لأن المحاصيل وصلت للحد الأعلى الذي حددته، أو لأن ربحها لا يغطي تكلفتها.'))}
+  const atMax=planted.filter(c=>c.hi!==null&&c.a>=c.hi-1e-6);
+  if(atMax.length)notes.push(`وصلت للحد الأعلى الذي حددته في: ${names(atMax)}.`);
+  const out=cs.filter(c=>!planted.some(p=>p.id===c.id)),low=out.filter(c=>c.p>0),loss=out.filter(c=>c.p<=0);
+  if(low.length)notes.push(`لم تدخل الخطة: ${names(low)}. بهذه الأرقام، المحاصيل الأخرى تستغل الأرض والماء والمال بشكل أفضل.`);
+  if(loss.length)notes.push(`خسارة متوقعة في: ${names(loss)} (التكلفة أعلى من الدخل)، لذلك لم تدخل الخطة.`);
+  if(miss.length)notes.push(`لم نحسب: ${names(miss)}، لأن الإنتاج أو السعر غير مكتوب.`);
+  const noW=planted.filter(c=>c.noW);
+  if(noW.length&&caps.water!==null)notes.push(`لم تكتب كمية الماء لـ${names(noW)}، فاعتبرناها صفراً. اكتبها لتكون الخطة أدق.`);
+  const noL=planted.filter(c=>c.noL);
+  if(noL.length&&caps.labor!==null)notes.push(`لم تكتب أيام العمل لـ${names(noL)}، فاعتبرناها صفراً. اكتبها لتكون الخطة أدق.`);
+  const smp=S.crops.filter(c=>c.sample).map(c=>c.name);
+  const warn=S.resSample||smp.length?`<div class="banner"><b>تنبيه:</b> بعض الأرقام ما زالت أرقام مثال${smp.length?` (${esc(smp.join('، '))})`:''}. عدّلها بأرقام مزرعتك لتحصل على خطة حقيقية.</div>`:'';
+  const lbl=(n,a,share)=>share>=0.16?`<span>${n}<small>${fmt(a,1)} دونم</small></span>`:'';
+  const strips=planted.map(c=>`<div class="strip" data-w="${c.a/land*100}" style="background-color:${esc(c.col)}" title="${esc(c.name)}">${lbl(esc(c.name),c.a,c.a/land)}</div>`).join('')+(free>0.049?`<div class="strip empty" data-w="${free/land*100}" title="دون زراعة">${lbl('دون زراعة',freeD,free/land)}</div>`:'');
+  const rows=planted.map(c=>`<div class="pr"><i class="sw" style="background:${esc(c.col)}"></i><div class="pn"><b>${esc(c.name)}</b><span>ربح متوقع ${fmt(c.a*c.p)} ريال</span></div><div class="pa"><b>${fmt(c.a,1)}</b> دونم<span>${fmt(c.a*1000)} م²</span></div></div>`).join('');
+  const meters=RES.map(r=>{const cap=caps[r.k],u=use(r),d=r.k==='land'?1:0;
+    if(cap===null)return `<div class="mt"><div class="mh"><span>${r.n}</span><span>${fmt(u,d)} ${r.u} · بدون حد</span></div></div>`;
+    const full=bind(r),pct=cap>0?Math.min(100,u/cap*100):100;
+    return `<div class="mt${full?' full':''}"><div class="mh"><span>${r.n}</span><span>${fmt(u,d)} من ${fmt(cap,d)} ${r.u}${full?' · بالكامل':''}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join('');
+  const list=xs=>cs.map((c,i)=>xs[i]>0.049?`${esc(c.name)} ${fmt(xs[i],1)}`:'').filter(Boolean).join('، ')+' دونم';
+  const mx=Math.max(profit,G.profit,1);
+  el.innerHTML=`${warn}
+  <div class="hero"><div><div class="lbl">الربح المتوقع للموسم</div><div class="big">${fmt(profit)} <small>ريال</small></div></div>${diff>1?`<div class="gain">أعلى من الطريقة المعتادة بـ ${fmt(diff)} ريال (+${fmt(diff/Math.max(G.profit,1)*100,1)}%)</div>`:''}</div>
+  <div class="field" role="img" aria-label="توزيع الأرض على المحاصيل">${strips}</div>
+  <h3>ازرع هذا الموسم</h3>
+  <div class="plist">${rows}<div class="pr tot"><div class="pn"><b>المجموع المزروع</b></div><div class="pa"><b>${fmt(total,1)}</b> من ${fmt(land,1)} دونم</div></div></div>
+  <h3>ما الذي يحدّ من ربحك؟</h3>
+  <div class="card">${meters}${notes.length?`<div class="ins">${notes.map(n=>`<p>${n}</p>`).join('')}</div>`:''}</div>
+  <h3>مقارنة بالطريقة المعتادة</h3>
+  <div class="card"><p class="hint" style="margin:0">الطريقة المعتادة: تبدأ بالمحصول الأعلى ربحاً للدونم وتزرع منه أكبر قدر ممكن، ثم الذي يليه.</p>
+   <div class="cr"><div class="mh"><span>الطريقة المعتادة</span><b>${fmt(G.profit)} ريال</b></div><div class="bar gb"><i style="width:${Math.max(0,G.profit)/mx*100}%"></i></div><p class="hint">${list(G.x)}</p></div>
+   <div class="cr"><div class="mh"><span>خطة المخطط</span><b>${fmt(profit)} ريال</b></div><div class="bar"><i style="width:${profit/mx*100}%"></i></div><p class="hint">${list(x)}</p></div>
+   <p class="diff">${diff>1?`الفرق: <b>+${fmt(diff)} ريال</b> بنفس الأرض والماء والعمالة والميزانية.`:'الطريقة المعتادة تعطي النتيجة نفسها بهذه الأرقام.'}</p></div>
+  <div class="act"><button class="pri" id="copy">نسخ الخطة</button><span id="copied" role="status"></span></div>
+  <textarea id="copyBox" rows="6" hidden readonly></textarea>
+  <p class="hint">دقة الخطة من دقة أرقامك. الأسعار والإنتاج تتغير من موسم لآخر، فاستخدم الخطة كأداة تساعدك على القرار.</p>
+  <details class="how"><summary>كيف نحسب الخطة؟</summary>
+   <p>ربح الدونم = الإنتاج × سعر البيع − تكاليف الدونم (البذور + السماد والمبيدات + أجور العمالة + الأخرى).</p>
+   <p>بعدها نحوّل سؤالك إلى مسألة رياضية اسمها «البرمجة الخطية» (Linear Programming): القرار هو عدد الدونمات لكل محصول، والهدف أعلى ربح، والقيود هي الأرض والماء والعمالة والميزانية والحدود التي كتبتها. ونحلها بطريقة «سيمبلكس» (Simplex) التي تصل إلى أفضل توزيع ممكن، والأرقام نفسها تعطي الخطة نفسها في كل مرة.</p>
+  </details>`;
+  const ss=el.querySelectorAll('.strip');
+  ss.forEach(s=>s.style.flexBasis=reduce?s.dataset.w+'%':'0%');
+  if(!reduce)requestAnimationFrame(()=>requestAnimationFrame(()=>ss.forEach(s=>s.style.flexBasis=s.dataset.w+'%')));
+  lastText=['خطة الزراعة للموسم',...planted.map(c=>`- ${c.name}: ${fmt(c.a,1)} دونم`),free>0.049?`- دون زراعة: ${fmt(freeD,1)} دونم`:'',`الربح المتوقع: ${fmt(profit)} ريال`].filter(Boolean).join('\n');
+}
+async function copyPlan(){
+  const st=$('copied');
+  try{await navigator.clipboard.writeText(lastText);st.textContent='تم النسخ، يمكنك لصقها في واتساب.'}
+  catch(e){const t=$('copyBox');t.hidden=false;t.value=lastText;t.focus();t.select();st.textContent='حدّد النص وانسخه يدوياً.'}
+}
+
+let step=0;
+function go(n){
+  n=Math.max(0,Math.min(2,n));
+  if(n>0&&!(num(S.res.land)>0)){$('landErr').hidden=false;n=0;setTimeout(()=>$('land').focus(),0)}
+  step=n;
+  [0,1,2].forEach(i=>{$('s'+i).hidden=i!==n});
+  document.querySelectorAll('.st').forEach((b,i)=>{b.classList.toggle('on',i===n);b.classList.toggle('done',i<n);if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  $('back').hidden=n===0;$('next').hidden=n===2;
+  $('next').innerHTML=(n===0?'التالي: المحاصيل':'اعرض الخطة')+I.nx;
+  $('back').innerHTML=I.bk+(n===2?'تعديل المحاصيل':'السابق');
+  if(n===2)renderPlan();
+  window.scrollTo(0,0);
+}
+function armed(btn){
+  if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.dataset.label;return true}
+  btn.dataset.label=btn.textContent;btn.dataset.armed='1';btn.textContent='متأكد؟ اضغط مرة أخرى';
+  setTimeout(()=>{if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.dataset.label}},3500);return false;
+}
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.r){S.res[t.dataset.r]=t.value;S.resSample=false;if(t.dataset.r==='land'){landHint();$('landErr').hidden=true}if(t.dataset.r==='workers'||t.dataset.r==='wdays')labHint();save();return}
+  if(t.closest('.calc')){wcalc();return}
+  const art=t.closest('.crop');if(!art||!t.dataset.f)return;
+  const c=S.crops.find(q=>q.id===art.dataset.id);if(!c)return;
+  c[t.dataset.f]=t.value;
+  if(t.dataset.f!=='name'&&c.sample){c.sample=false;art.querySelector('.tag')?.remove()}
+  art.querySelector('.cl').innerHTML=line(c);
+  save();
+});
+document.addEventListener('change',e=>{if(e.target.classList.contains('nm'))renderChips()});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(+g.dataset.go);return}
+  const a=e.target.closest('[data-add]');
+  if(a){const c=newCrop(a.dataset.add,S.crops);S.crops.push(c);save();renderCrops();
+    const el=document.querySelector(`.crop[data-id="${c.id}"]`);
+    el?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+    el?.querySelector(a.dataset.add?'[data-f=y]':'.nm')?.focus({preventScroll:true});return}
+  const d=e.target.closest('[data-del]');
+  if(d){S.crops=S.crops.filter(c=>c.id!==d.dataset.del);save();renderCrops();return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='next')go(step+1);
+  else if(b.id==='back')go(step-1);
+  else if(b.id==='sample'){if(armed(b)){S=sample();save();fillRes();renderCrops()}}
+  else if(b.id==='clear'){if(armed(b)){S={res:{land:'',water:'',budget:'',workers:'',wdays:''},resSample:false,crops:[]};save();fillRes();renderCrops();$('land').focus()}}
+  else if(b.id==='useW'){const v=wcalc();if(v){S.res.water=String(Math.round(v));S.resSample=false;$('water').value=S.res.water;save();b.closest('details').open=false}}
+  else if(b.id==='copy')copyPlan();
+});
+
+fillRes();renderCrops();go(0);
+}
+</script>
+</body>
+</html>
