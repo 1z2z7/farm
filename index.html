@@ -80,7 +80,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .tag{font-size:13px;font-weight:700;color:var(--sun-ink);background:var(--tagbg);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .x{min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mute);display:grid;place-items:center;margin-inline-start:auto}
 .x:hover{color:var(--neg)}
-.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:8px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:8px;align-items:end}
 @media(min-width:760px){.crop>.fg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cl{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
 .cl b{color:var(--gi)}.cl .neg{color:var(--neg)}.miss{color:var(--mute)}
@@ -380,7 +380,7 @@ function renderPlan(){
   if(noL.length&&caps.labor!==null)notes.push(`لم تكتب أيام العمل لـ${names(noL)}، فاعتبرناها صفراً. اكتبها لتكون الخطة أدق.`);
   const smp=S.crops.filter(c=>c.sample).map(c=>c.name);
   const warn=S.resSample||smp.length?`<div class="banner"><b>تنبيه:</b> بعض الأرقام ما زالت أرقام مثال${smp.length?` (${esc(smp.join('، '))})`:''}. عدّلها بأرقام مزرعتك لتحصل على خطة حقيقية.</div>`:'';
-  const lbl=(n,a,share)=>share>=0.16?`<span>${n}<small>${fmt(a,1)} دونم</small></span>`:'';
+  const lbl=(n,a,share)=>share>=0.1?`<span>${n}<small>${fmt(a,1)} دونم</small></span>`:'';
   const strips=planted.map(c=>`<div class="strip" data-w="${c.a/land*100}" style="background-color:${esc(c.col)}" title="${esc(c.name)}">${lbl(esc(c.name),c.a,c.a/land)}</div>`).join('')+(free>0.049?`<div class="strip empty" data-w="${free/land*100}" title="دون زراعة">${lbl('دون زراعة',freeD,free/land)}</div>`:'');
   const rows=planted.map(c=>`<div class="pr"><i class="sw" style="background:${esc(c.col)}"></i><div class="pn"><b>${esc(c.name)}</b><span>ربح متوقع ${fmt(c.a*c.p)} ريال</span></div><div class="pa"><b>${fmt(c.a,1)}</b> دونم<span>${fmt(c.a*1000)} م²</span></div></div>`).join('');
   const meters=RES.map(r=>{const cap=caps[r.k],u=use(r),d=r.k==='land'?1:0;
@@ -408,6 +408,8 @@ function renderPlan(){
    <p>ربح الدونم = الإنتاج × سعر البيع − تكاليف الدونم (البذور + السماد والمبيدات + أجور العمالة + الأخرى).</p>
    <p>بعدها نحوّل سؤالك إلى مسألة رياضية اسمها «البرمجة الخطية» (Linear Programming): القرار هو عدد الدونمات لكل محصول، والهدف أعلى ربح، والقيود هي الأرض والماء والعمالة والميزانية والحدود التي كتبتها. ونحلها بطريقة «سيمبلكس» (Simplex) التي تصل إلى أفضل توزيع ممكن، والأرقام نفسها تعطي الخطة نفسها في كل مرة.</p>
   </details>`;
+  const fw=el.querySelector('.field').clientWidth;
+  el.querySelectorAll('.strip').forEach(st=>{if(fw*st.dataset.w/100<84)st.querySelector('span')?.remove()});
   const ss=el.querySelectorAll('.strip');
   ss.forEach(s=>s.style.flexBasis=reduce?s.dataset.w+'%':'0%');
   if(!reduce)requestAnimationFrame(()=>requestAnimationFrame(()=>ss.forEach(s=>s.style.flexBasis=s.dataset.w+'%')));
